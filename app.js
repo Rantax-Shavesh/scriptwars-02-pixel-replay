@@ -86,6 +86,7 @@ function buildGrid() {
       const cell = document.createElement('div');
       cell.className = 'cell';
       cell.dataset.index = String(index);
+      cell.tabIndex = index === 0 ? 0 : -1; // roving tabindex: one stop for the whole grid
       cell.setAttribute('role', 'gridcell');
       cell.setAttribute('aria-rowindex', String(row + 1));
       cell.setAttribute('aria-colindex', String(col + 1));
@@ -118,6 +119,8 @@ function bindEvents() {
   dom.grid.addEventListener('pointerup', endStroke);
   dom.grid.addEventListener('pointercancel', endStroke);
   dom.grid.addEventListener('lostpointercapture', endStroke);
+  dom.grid.addEventListener('keydown', onGridKeyDown);
+  dom.grid.addEventListener('focusin', onGridFocusIn);
   window.addEventListener('blur', endStroke);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('pagehide', flushSave);
@@ -228,6 +231,60 @@ function floodFill(startIndex) {
 
   for (const change of changes) paintCellDom(change.index);
   commitAction({ tool: 'fill', color, changes });
+}
+
+/* ---------- Keyboard painting (WAI-ARIA grid pattern) ---------- */
+
+function setRovingCell(index) {
+  for (const cell of cellEls) {
+    cell.tabIndex = Number(cell.dataset.index) === index ? 0 : -1;
+  }
+}
+
+function onGridFocusIn(event) {
+  const cell = event.target.closest('.cell');
+  if (cell && dom.grid.contains(cell)) setRovingCell(Number(cell.dataset.index));
+}
+
+function onGridKeyDown(event) {
+  if (state.isReplaying) return;
+  const cell = event.target.closest('.cell');
+  if (!cell || !dom.grid.contains(cell)) return;
+  const index = Number(cell.dataset.index);
+  const x = index % GRID;
+  const y = Math.floor(index / GRID);
+  let next = -1;
+  switch (event.key) {
+    case 'ArrowLeft': next = x > 0 ? index - 1 : index; break;
+    case 'ArrowRight': next = x < GRID - 1 ? index + 1 : index; break;
+    case 'ArrowUp': next = y > 0 ? index - GRID : index; break;
+    case 'ArrowDown': next = y < GRID - 1 ? index + GRID : index; break;
+    case 'Home': next = event.ctrlKey ? 0 : y * GRID; break;
+    case 'End': next = event.ctrlKey ? CELLS - 1 : y * GRID + GRID - 1; break;
+    case ' ':
+    case 'Enter':
+      event.preventDefault();
+      if (state.tool === 'fill') floodFill(index);
+      else paintCellByKeyboard(index);
+      return;
+    default: return;
+  }
+  event.preventDefault();
+  cellEls[next].focus();
+}
+
+function paintCellByKeyboard(index) {
+  const before = state.cells[index];
+  const after = state.tool === 'eraser' ? null : state.activeColor;
+  if (before === after) return;
+  state.cells[index] = after;
+  paintCellDom(index);
+  commitAction({
+    tool: state.tool === 'eraser' ? 'eraser' : 'stroke',
+    color: after,
+    erase: state.tool === 'eraser',
+    changes: [{ index, before, after }],
+  });
 }
 
 /* ---------- Commit / undo / redo ---------- */
