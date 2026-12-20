@@ -89,3 +89,10 @@ Then open http://localhost:8000 (or just open `index.html` directly).
 Deploy notes: static files only, all asset paths relative, inline data-URI favicon, `.nojekyll` included for GitHub Pages.
 
 QA: the 12-scenario Playwright suite (`_qa/test-02-pixel.cjs`, port 8102) covers load, grouped strokes, revisit guards, outside release, redo branch clearing, eraser/custom color/bucket, shortcuts, persistence, replay/speed/Clear, PNG download, reload of an all-undone state, and the 390px overflow check.
+
+## More Script Wars 2026 entries
+
+- [CadenceLock (Lite)](https://rantax-shavesh.github.io/scriptwars-01-cadence-lock/) - keystroke rhythm authenticator
+- [PortalTab (2-Window)](https://rantax-shavesh.github.io/scriptwars-03-portal-tab/) - cross-window physics handoff
+- [LogStream 50K (Lite)](https://rantax-shavesh.github.io/scriptwars-04-logstream-50k/) - zero-jank virtualized log terminal
+- [GateCraft (Lite)](https://rantax-shavesh.github.io/scriptwars-05-gatecraft/) - tick-based logic simulator
