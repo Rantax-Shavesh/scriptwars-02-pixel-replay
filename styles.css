@@ -370,6 +370,9 @@ input[type="color"]:disabled { opacity: 0.4; cursor: not-allowed; }
   cursor: crosshair;
 }
 
+/* ARIA rows are structural only: display: contents keeps the 16x16 CSS grid flat. */
+.grid-row { display: contents; }
+
 .cell {
   min-width: 0;
   min-height: 0;

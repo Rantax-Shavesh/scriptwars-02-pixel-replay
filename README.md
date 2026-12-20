@@ -88,7 +88,7 @@ Then open http://localhost:8000 (or just open `index.html` directly).
 
 Deploy notes: static files only, all asset paths relative, inline data-URI favicon, `.nojekyll` included for GitHub Pages.
 
-QA: the 12-scenario Playwright suite (`_qa/test-02-pixel.cjs`, port 8102) covers load, grouped strokes, revisit guards, outside release, redo branch clearing, eraser/custom color/bucket, shortcuts, persistence, replay/speed/Clear, PNG download, reload of an all-undone state, and the 390px overflow check.
+QA: a local 12-scenario Playwright suite (not shipped in this repo) covers load, grouped strokes, revisit guards, outside release, redo branch clearing, eraser/custom color/bucket, shortcuts, persistence, replay/speed/Clear, PNG download, reload of an all-undone state, and the 390px overflow check.
 
 ## More Script Wars 2026 entries
 

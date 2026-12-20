@@ -75,16 +75,25 @@ function init() {
 
 function buildGrid() {
   const frag = document.createDocumentFragment();
-  for (let index = 0; index < CELLS; index += 1) {
-    const cell = document.createElement('div');
-    cell.className = 'cell';
-    cell.dataset.index = String(index);
-    cell.setAttribute('role', 'gridcell');
-    cell.setAttribute('aria-rowindex', String(Math.floor(index / GRID) + 1));
-    cell.setAttribute('aria-colindex', String((index % GRID) + 1));
-    cell.setAttribute('aria-label', `${cellLabel(index)}: empty`);
-    frag.appendChild(cell);
-    cellEls.push(cell);
+  // role="grid" requires role="row" children; each row is display: contents so the
+  // 16x16 CSS grid layout is unchanged.
+  for (let row = 0; row < GRID; row += 1) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'grid-row';
+    rowEl.setAttribute('role', 'row');
+    for (let col = 0; col < GRID; col += 1) {
+      const index = row * GRID + col;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.index = String(index);
+      cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-rowindex', String(row + 1));
+      cell.setAttribute('aria-colindex', String(col + 1));
+      cell.setAttribute('aria-label', `${cellLabel(index)}: empty`);
+      rowEl.appendChild(cell);
+      cellEls.push(cell);
+    }
+    frag.appendChild(rowEl);
   }
   dom.grid.appendChild(frag);
 }
