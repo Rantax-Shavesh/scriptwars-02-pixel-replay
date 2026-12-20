@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixelReplay · 16×16 studio</title>
+  <meta name="description" content="A 16×16 pixel art studio with branching undo/redo and a time-lapse replay. Pure HTML, CSS and JavaScript.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23191627'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%23b8f229'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%23ff4d24'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23f3efe6'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%2337e6ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">▚</span>
+      <div class="brand-copy">
+        <h1>PIXEL<span class="brand-slash" aria-hidden="true">/</span>REPLAY</h1>
+        <p class="tagline">16×16 studio · cartridge workbench</p>
+      </div>
+    </div>
+    <div class="utility-bar" role="toolbar" aria-label="History and board actions">
+      <button id="undo" class="btn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="redo" class="btn" type="button" title="Redo (Ctrl+Y)">Redo</button>
+      <button id="export" class="btn" type="button" title="Download the artwork as a PNG">Export PNG</button>
+      <button id="clear" class="btn btn-danger" type="button" title="Clear the board and its history">Clear Board</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <aside class="panel rack" aria-label="Tools and colors">
+      <section class="panel-block">
+        <h2 class="panel-title">Tools</h2>
+        <div id="tools" class="tool-grid" role="group" aria-label="Drawing tools">
+          <button class="tool" id="tool-paint" type="button" data-tool="paint" aria-pressed="true" title="Paint with the active color (B)">
+            <span class="tool-name">Paint</span><kbd>B</kbd>
+          </button>
+          <button class="tool" id="tool-eraser" type="button" data-tool="eraser" aria-pressed="false" title="Erase pixels (E)">
+            <span class="tool-name">Eraser</span><kbd>E</kbd>
+          </button>
+          <button class="tool" id="tool-fill" type="button" data-tool="fill" aria-pressed="false" title="Flood fill a region (G)">
+            <span class="tool-name">Bucket</span><kbd>G</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <h2 class="panel-title">Color</h2>
+        <div id="palette" class="palette" role="group" aria-label="Preset palette"></div>
+        <div class="custom-row">
+          <span class="custom-label" id="custom-label">Custom</span>
+          <input type="color" id="custom-color" value="#141414" aria-labelledby="custom-label">
+          <output id="hex-readout" for="custom-color">#141414</output>
+        </div>
+      </section>
+
+      <section class="panel-block rack-note">
+        <p>Every stroke is one undo unit. History is saved in this browser.</p>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Pixel canvas">
+      <div class="board-frame" id="board-frame">
+        <div class="frame-label">
+          <span>CARTRIDGE 02</span>
+          <span>16 × 16</span>
+        </div>
+        <div class="board-wrap">
+          <div id="grid" class="grid" role="grid" aria-label="16 by 16 pixel canvas" aria-rowcount="16" aria-colcount="16"></div>
+          <div class="scanlines" aria-hidden="true"></div>
+        </div>
+        <div class="frame-footer">
+          <span>drag to paint</span>
+          <span class="frame-led" aria-hidden="true">●</span>
+          <span>saved locally</span>
+        </div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Paint by clicking or dragging.</p>
+    </section>
+
+    <aside class="panel side" aria-label="Replay and history">
+      <section class="panel-block replay-panel">
+        <h2 class="panel-title">Replay</h2>
+        <button id="replay" class="btn btn-replay" type="button" aria-describedby="replay-hint">Replay</button>
+        <div id="speeds" class="speeds" role="group" aria-label="Replay speed">
+          <button class="speed" type="button" data-speed="1" aria-pressed="true" title="1x speed">1x</button>
+          <button class="speed" type="button" data-speed="2" aria-pressed="false" title="2x speed">2x</button>
+          <button class="speed" type="button" data-speed="4" aria-pressed="false" title="4x speed">4x</button>
+        </div>
+        <div id="progress" class="progress" role="progressbar" aria-label="Replay progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <span id="progress-text" class="progress-text">0 / 0</span>
+        </div>
+        <p id="replay-hint" class="hint">Editing is locked while replaying.</p>
+      </section>
+
+      <section class="panel-block history-panel">
+        <h2 class="panel-title">History</h2>
+        <p id="history-summary" class="history-summary">0 actions · 0 strokes</p>
+        <ol id="history-list" class="history-list" aria-label="Recent actions"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
